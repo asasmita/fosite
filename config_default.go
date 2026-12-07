@@ -587,8 +587,13 @@ func (c *Config) EnforcePushedAuthorize(ctx context.Context) bool {
 	return c.IsPushedAuthorizeEnforced
 }
 
-func (c *Config) GetTokenTypes(ctx context.Context) map[string]RFC8693TokenType {
-	return c.RFC8693TokenTypes
+func (c *Config) GetTokenType(ctx context.Context, tokenType string) RFC8693TokenType {
+	if c.RFC8693TokenTypes != nil {
+		if tt, ok := c.RFC8693TokenTypes[tokenType]; ok {
+			return tt
+		}
+	}
+	return nil
 }
 
 func (c *Config) GetDefaultRequestedTokenType(ctx context.Context) string {
