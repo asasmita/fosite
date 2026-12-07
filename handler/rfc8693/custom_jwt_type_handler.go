@@ -38,9 +38,7 @@ func (c *CustomJWTTypeHandler) HandleTokenEndpointRequest(ctx context.Context, r
 	}
 
 	form := request.GetRequestForm()
-	tokenTypes := teConfig.GetTokenTypes(ctx)
-	actorTokenType := tokenTypes[form.Get("actor_token_type")]
-	subjectTokenType := tokenTypes[form.Get("subject_token_type")]
+	actorTokenType := teConfig.GetTokenType(ctx, form.Get("actor_token_type"))
 	if actorTokenType != nil && actorTokenType.GetType(ctx) == JWTTokenType {
 		token := form.Get("actor_token")
 		if unpacked, err := c.validate(ctx, request, actorTokenType, token); err != nil {
@@ -50,6 +48,7 @@ func (c *CustomJWTTypeHandler) HandleTokenEndpointRequest(ctx context.Context, r
 		}
 	}
 
+	subjectTokenType := teConfig.GetTokenType(ctx, form.Get("subject_token_type"))
 	if subjectTokenType != nil && subjectTokenType.GetType(ctx) == JWTTokenType {
 		token := form.Get("subject_token")
 		if unpacked, err := c.validate(ctx, request, subjectTokenType, token); err != nil {
@@ -91,8 +90,7 @@ func (c *CustomJWTTypeHandler) PopulateTokenEndpointResponse(ctx context.Context
 		requestedTokenType = teConfig.GetDefaultRequestedTokenType(ctx)
 	}
 
-	tokenTypes := teConfig.GetTokenTypes(ctx)
-	tokenType := tokenTypes[requestedTokenType]
+	tokenType := teConfig.GetTokenType(ctx, requestedTokenType)
 	if tokenType == nil || tokenType.GetType(ctx) != JWTTokenType {
 		return nil
 	}
