@@ -43,7 +43,6 @@ func (c *TokenExchangeGrantHandler) HandleTokenEndpointRequest(ctx context.Conte
 	}
 
 	form := request.GetRequestForm()
-	configTypesSupported := teConfig.GetTokenTypes(ctx)
 	var supportedSubjectTypes, supportedActorTypes, supportedRequestTypes fosite.Arguments
 	actorTokenRequired := false
 	if teClient, ok := client.(Client); ok {
@@ -76,7 +75,7 @@ func (c *TokenExchangeGrantHandler) HandleTokenEndpointRequest(ctx context.Conte
 		return errors.WithStack(fosite.ErrInvalidRequest.WithHintf("Mandatory parameter \"%s\" is missing.", "subject_token_type"))
 	}
 
-	if tt := configTypesSupported[subjectTokenType]; tt == nil {
+	if tt := teConfig.GetTokenType(ctx, subjectTokenType); tt == nil {
 		return errorsx.WithStack(fosite.ErrInvalidRequest.WithHintf("\"%s\" token type is not supported as a \"%s\".", subjectTokenType, "subject_token_type"))
 	}
 
@@ -104,7 +103,7 @@ func (c *TokenExchangeGrantHandler) HandleTokenEndpointRequest(ctx context.Conte
 			return errors.WithStack(fosite.ErrInvalidRequest.WithHintf("\"actor_token_type\" is empty even though the \"actor_token\" is not empty."))
 		}
 
-		if tt := configTypesSupported[actorTokenType]; tt == nil {
+		if tt := teConfig.GetTokenType(ctx, actorTokenType); tt == nil {
 			return errorsx.WithStack(fosite.ErrInvalidRequest.WithHintf(
 				"\"%s\" token type is not supported as a \"%s\".", actorTokenType, "actor_token_type"))
 		}
@@ -125,7 +124,7 @@ func (c *TokenExchangeGrantHandler) HandleTokenEndpointRequest(ctx context.Conte
 		requestedTokenType = teConfig.GetDefaultRequestedTokenType(ctx)
 	}
 
-	if tt := configTypesSupported[requestedTokenType]; tt == nil {
+	if tt := teConfig.GetTokenType(ctx, requestedTokenType); tt == nil {
 		return errorsx.WithStack(fosite.ErrInvalidRequest.WithHintf(
 			"\"%s\" token type is not supported as a \"%s\".", requestedTokenType, "requested_token_type"))
 	}
@@ -193,8 +192,7 @@ func (c *TokenExchangeGrantHandler) PopulateTokenEndpointResponse(ctx context.Co
 		requestedTokenType = teConfig.GetDefaultRequestedTokenType(ctx)
 	}
 
-	configTypesSupported := teConfig.GetTokenTypes(ctx)
-	if tt := configTypesSupported[requestedTokenType]; tt == nil {
+	if tt := teConfig.GetTokenType(ctx, requestedTokenType); tt == nil {
 		return errorsx.WithStack(fosite.ErrInvalidRequest.WithHintf(
 			"\"%s\" token type is not supported as a \"%s\".", requestedTokenType, "requested_token_type"))
 	}
