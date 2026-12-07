@@ -343,7 +343,7 @@ type PushedAuthorizeRequestConfigProvider interface {
 }
 
 type RFC8693ConfigProvider interface {
-	GetTokenTypes(ctx context.Context) map[string]RFC8693TokenType
+	GetTokenType(ctx context.Context, tokenType string) RFC8693TokenType
 
 	GetDefaultRequestedTokenType(ctx context.Context) string
 }
